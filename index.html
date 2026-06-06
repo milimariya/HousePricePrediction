@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>House Price Predictor</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f4f4f4;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+        }
+
+        .container{
+            width:500px;
+            background:white;
+            padding:25px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,.1);
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        input,select{
+            width:100%;
+            padding:10px;
+            margin-top:5px;
+            margin-bottom:15px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            cursor:pointer;
+        }
+
+        #result{
+            margin-top:20px;
+            text-align:center;
+            font-size:22px;
+            font-weight:bold;
+            color:green;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>House Price Prediction</h2>
+
+<input type="number" id="OverallQual" placeholder="Overall Quality">
+
+<input type="number" id="GrLivArea" placeholder="Ground Living Area">
+
+<input type="number" id="GarageCars" placeholder="Garage Cars">
+
+<input type="number" id="GarageArea" placeholder="Garage Area">
+
+<input type="number" id="TotalBsmtSF" placeholder="Basement Area">
+
+<input type="number" id="1stFlrSF" placeholder="First Floor Area">
+
+<input type="number" id="FullBath" placeholder="Full Bathrooms">
+
+<input type="number" id="TotRmsAbvGrd" placeholder="Total Rooms">
+
+<input type="number" id="YearBuilt" placeholder="Year Built">
+
+<select id="MSZoning">
+    <option>RL</option>
+    <option>RM</option>
+</select>
+
+<select id="Utilities">
+    <option>AllPub</option>
+</select>
+
+<select id="BldgType">
+    <option>1Fam</option>
+    <option>Twnhs</option>
+</select>
+
+<select id="Heating">
+    <option>GasA</option>
+    <option>GasW</option>
+</select>
+
+<select id="KitchenQual">
+    <option>Ex</option>
+    <option>Gd</option>
+    <option>TA</option>
+</select>
+
+<select id="SaleCondition">
+    <option>Normal</option>
+    <option>Abnorml</option>
+</select>
+
+<select id="LandSlope">
+    <option>Gtl</option>
+    <option>Mod</option>
+</select>
+
+<button onclick="predictPrice()">
+    Predict
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+async function predictPrice(){
+
+    const payload = {
+        OverallQual: Number(document.getElementById("OverallQual").value),
+        GrLivArea: Number(document.getElementById("GrLivArea").value),
+        GarageCars: Number(document.getElementById("GarageCars").value),
+        GarageArea: Number(document.getElementById("GarageArea").value),
+        TotalBsmtSF: Number(document.getElementById("TotalBsmtSF").value),
+        "1stFlrSF": Number(document.getElementById("1stFlrSF").value),
+        FullBath: Number(document.getElementById("FullBath").value),
+        TotRmsAbvGrd: Number(document.getElementById("TotRmsAbvGrd").value),
+        YearBuilt: Number(document.getElementById("YearBuilt").value),
+
+        MSZoning: document.getElementById("MSZoning").value,
+        Utilities: document.getElementById("Utilities").value,
+        BldgType: document.getElementById("BldgType").value,
+        Heating: document.getElementById("Heating").value,
+        KitchenQual: document.getElementById("KitchenQual").value,
+        SaleCondition: document.getElementById("SaleCondition").value,
+        LandSlope: document.getElementById("LandSlope").value
+    };
+
+    const response = await fetch("/predict",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").innerHTML =
+        "Predicted Price: ₹ " + data.predicted_price;
+}
+</script>
+
+</body>
+</html>
